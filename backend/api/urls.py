@@ -16,6 +16,7 @@ from .views import (
     RouteSafetyAPIView,
     WomenSafeHavenAPIView,
     GenerateTripBriefAPIView,
+    DatabaseDiagnosticAPIView,
 )
 
 from .chatbot_views import SafeTripChatbotAPIView
@@ -69,6 +70,15 @@ router.register(
 # ============================================================
 
 urlpatterns = [
+        # --------------------------------------------------------
+    # Temporary database diagnostic
+    # --------------------------------------------------------
+
+    path(
+        "diagnostics/database/",
+        DatabaseDiagnosticAPIView.as_view(),
+        name="database-diagnostic"
+    ),
 
     # --------------------------------------------------------
     # Authentication

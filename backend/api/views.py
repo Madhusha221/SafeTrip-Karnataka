@@ -207,11 +207,54 @@ class DistrictViewSet(viewsets.ModelViewSet):
             print("===== SAFETRIP DISTRICTS API ERROR =====", flush=True)
             traceback.print_exc()
             raise
-
 # ============================================================
 # PLACES
 # ============================================================
+# ============================================================
+# TEMPORARY DATABASE DIAGNOSTIC
+# ============================================================
 
+# ============================================================
+# TEMPORARY DATABASE DIAGNOSTIC
+# ============================================================
+
+class DatabaseDiagnosticAPIView(APIView):
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        import os
+
+        diagnostic_token = os.getenv("DIAGNOSTIC_TOKEN")
+        supplied_token = request.headers.get("X-Diagnostic-Token")
+
+        if not diagnostic_token or supplied_token != diagnostic_token:
+            return Response(
+                {"error": "Unauthorized"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        try:
+            district_count = District.objects.count()
+
+            return Response({
+                "database_connection": "successful",
+                "district_table": "accessible",
+                "district_count": district_count,
+            })
+
+        except Exception:
+            print(
+                "===== SAFETRIP DATABASE DIAGNOSTIC ERROR =====",
+                flush=True
+            )
+            traceback.print_exc()
+
+            return Response(
+                {"database_connection": "failed"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+            
 
 
 class PlaceViewSet(viewsets.ModelViewSet):
