@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404
 from django.contrib.auth.models import User
 import logging
 from django.contrib.auth import authenticate
+import traceback
 
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -203,9 +204,8 @@ class DistrictViewSet(viewsets.ModelViewSet):
             return super().list(request, *args, **kwargs)
 
         except Exception:
-            logging.getLogger(__name__).exception(
-                "SAFETRIP DISTRICTS API ERROR"
-            )
+            print("===== SAFETRIP DISTRICTS API ERROR =====", flush=True)
+            traceback.print_exc()
             raise
 
 # ============================================================
