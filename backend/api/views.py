@@ -273,7 +273,6 @@ class PlaceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = (
             Place.objects
-            
             .filter(
                 Q(
                     source="OpenStreetMap",
@@ -284,8 +283,14 @@ class PlaceViewSet(viewsets.ModelViewSet):
                     external_place_id__startswith="curated:"
                 )
             )
-
             .select_related("district")
+            .prefetch_related(
+                "reviews__user",
+                "incidents__reported_by",
+                "incidents__comments__user",
+                "incidents__evidence_photos__uploaded_by",
+                "uploaded_photos__user",
+            )
             .order_by("name")
         )
 
@@ -299,9 +304,7 @@ class PlaceViewSet(viewsets.ModelViewSet):
             )
 
         if category and category.lower() != "all":
-            queryset = queryset.filter(
-                category__iexact=category
-            )
+            queryset = queryset.filter(category__iexact=category)
 
         if search:
             queryset = queryset.filter(
