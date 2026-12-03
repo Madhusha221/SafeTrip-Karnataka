@@ -505,16 +505,22 @@ class PlaceSerializer(serializers.ModelSerializer):
 
 # ============================================================
 # DISTRICT
-# ============================================================
-
 class DistrictSerializer(serializers.ModelSerializer):
 
-    places = PlaceSerializer(
-        many=True,
-        read_only=True
-    )
+    places = PlaceSerializer(many=True, read_only=True)
 
-    total_places = serializers.SerializerMethodField()
+    class Meta:
+        model = District
+        fields = "__all__"
+# ============================================================
+
+# ============================================================
+# DISTRICT LIST - LIGHTWEIGHT RESPONSE
+# ============================================================
+
+class DistrictListSerializer(serializers.ModelSerializer):
+
+    total_places = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = District
@@ -527,7 +533,6 @@ class DistrictSerializer(serializers.ModelSerializer):
             "longitude",
             "safety_index",
             "description",
-            "places",
             "total_places",
         ]
 

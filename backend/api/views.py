@@ -5,7 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.models import User
 import logging
@@ -29,6 +29,7 @@ from .serializers import (
     UserSerializer,
     RegisterSerializer,
     DistrictSerializer,
+    DistrictListSerializer,
     PlaceSerializer,
     IncidentReportSerializer,
     IncidentPhotoSerializer,  # ADD THIS
@@ -196,8 +197,17 @@ class CurrentUserAPIView(APIView):
 
 class DistrictViewSet(viewsets.ModelViewSet):
 
-    queryset = District.objects.all().order_by("name")
+    queryset = District.objects.annotate(
+        total_places=Count("places")
+    ).order_by("name")
+
     serializer_class = DistrictSerializer
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return DistrictListSerializer
+
+        return DistrictSerializer
 
     def list(self, request, *args, **kwargs):
         try:
